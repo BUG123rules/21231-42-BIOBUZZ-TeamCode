@@ -2,15 +2,14 @@ package org.firstinspires.ftc.teamcode.Main;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.Main.Constants.HW_CONSTANTS;
 
-@TeleOp(name = "Field Centric Drive", group = "Drives")
-@Utility
+@Utility(name = "Field Centric Drive")
 public class FieldCentricBasic extends OpMode {
     DcMotor frontLeftDrive;
     DcMotor frontRightDrive;

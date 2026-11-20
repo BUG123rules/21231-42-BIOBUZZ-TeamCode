@@ -6,10 +6,9 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
-import org.firstinspires.ftc.teamcode.Main.Pedro.PedroConstants;
+import org.firstinspires.ftc.teamcode.Main.Pedro.Constants;
 import static com.pedropathing.api.Paths.line;
 
 /**
@@ -54,7 +53,7 @@ public class LimelightPedroAuto extends CommandOpMode {
 
     @Override
     public void initialize() {
-        follower = PedroConstants.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(targetPipelines[currentPipelineIndex]);
         limelight.start();

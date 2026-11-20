@@ -8,7 +8,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
-import org.firstinspires.ftc.teamcode.Main.Pedro.PedroConstants;
+import org.firstinspires.ftc.teamcode.Main.Pedro.Constants;
 
 /**
  * LimelightAutoCalibrate
@@ -24,7 +24,7 @@ public class LimelightAutoCalibrate extends CommandOpMode {
 
     @Override
     public void initialize() {
-        follower = PedroConstants.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         
         // Pipeline configured for AprilTag field map localization

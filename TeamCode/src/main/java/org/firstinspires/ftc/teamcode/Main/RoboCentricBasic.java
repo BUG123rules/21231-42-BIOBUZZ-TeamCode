@@ -1,13 +1,13 @@
 package org.firstinspires.ftc.teamcode.Main;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name="Robo Centric Drive", group="Drives")
-@Utility
+import org.firstinspires.ftc.teamcode.Main.Constants.HW_CONSTANTS;
+
+@Utility(name="Robo Centric Drive")
 public class RoboCentricBasic extends LinearOpMode {
 
     private final ElapsedTime runtime = new ElapsedTime();
