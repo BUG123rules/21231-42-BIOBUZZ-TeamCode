@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems;
+package org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -18,17 +18,17 @@ public class Gate
 
     public void openGate()
     {
-        gate.setPosition(0.4);
+        gate.setPosition(0.9);
     }
 
     public void closeGate()
     {
-        gate.setPosition(0.36);
+        gate.setPosition(1);
     }
 
     public void kick()
     {
-        gate.setPosition(0.73);
+        gate.setPosition(0.9);
     }
 
     public Command Open()

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems;
+package org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -13,12 +13,19 @@ public class Shooter
     public Shooter(HardwareMap hwMap)
     {
         flywheel = hwMap.get(DcMotorEx.class, HW_CONSTANTS.SHOOTER_MOTOR);
-        flywheel.setVelocityPIDFCoefficients(800, 0, 0, 20.3);
+        flywheel.setVelocityPIDFCoefficients(500, 0, 250, 11.22);
     }
 
-    public void spinUp(double v) {flywheel.setVelocity(v);}
+    public void spinUp(double v)
+    {
+        flywheel.setVelocityPIDFCoefficients(500, 0, 250, 11.22);
+        flywheel.setVelocity(v);
+    }
 
-    public void spinDown() {flywheel.setPower(0);}
+    public void spinDown()
+    {
+        flywheel.setPower(0);
+    }
 
     public double getVelocity() {return flywheel.getVelocity();}
 

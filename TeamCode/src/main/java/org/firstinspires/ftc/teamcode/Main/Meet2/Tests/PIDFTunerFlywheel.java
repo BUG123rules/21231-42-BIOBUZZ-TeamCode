@@ -1,6 +1,9 @@
-package org.firstinspires.ftc.teamcode.Main.Meet1.Tests;
+package org.firstinspires.ftc.teamcode.Main.Meet2.Tests;
 
+import com.bylazar.configurables.PanelsConfigurables;
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -23,26 +26,27 @@ public class PIDFTunerFlywheel extends OpMode
         fly = hardwareMap.get(DcMotorEx.class, HW_CONSTANTS.SHOOTER_MOTOR);
 
         fly.setVelocityPIDFCoefficients(P, I, D,F);
+
+        PanelsConfigurables.refreshClass(PIDFTunerFlywheel.class);
+        telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
     }
 
     public void loop()
     {
-
         fly.setVelocityPIDFCoefficients(P, I,D,F);
         if (gamepad1.triangleWasPressed())
         {
-            fly.setPower(1);
-            fly.setVelocity(1080);
+            fly.setVelocity(200);
         }
         if (gamepad1.crossWasPressed())
         {
             fly.setPower(0);
         }
 
-        telemetry.addData("Set Speed: ", 1080);
-        telemetry.addData("Real Speed: ", fly.getVelocity());
+        telemetry.addData("Set Speed", 200);
+        telemetry.addData("Real Speed", fly.getVelocity());
         telemetry.addLine();
-        telemetry.addData("Error: ", fly.getVelocity() - 1080);
+        telemetry.addData("Error", fly.getVelocity() - 200);
         telemetry.update();
     }
 }

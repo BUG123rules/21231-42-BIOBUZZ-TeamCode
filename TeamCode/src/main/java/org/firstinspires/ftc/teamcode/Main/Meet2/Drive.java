@@ -1,30 +1,33 @@
-package org.firstinspires.ftc.teamcode.Main.Meet1;
+package org.firstinspires.ftc.teamcode.Main.Meet2;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.bylazar.configurables.PanelsConfigurables;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Main.Constants.AllianceColors;
 import org.firstinspires.ftc.teamcode.Main.Constants.AutoPassthrough;
-import org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems.Gate;
-import org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems.Intake;
-import org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Gate;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Intake;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Main.Pedro.Constants;
 
+import java.util.List;
 
-@TeleOp (name="DriveM1")
+
+@TeleOp (name="DriveM2")
 public class Drive extends OpMode
 {
     private Follower follower;
@@ -32,12 +35,14 @@ public class Drive extends OpMode
     private Shooter shootCmds;
     private Intake intakeCmds;
     private Gate gateCmds;
-
-    boolean reverse = false;
+    private Turret turretCmds;
 
     private AllianceColors alliance = AllianceColors.ALLIANCE_BLUE;
 
-    private double velocity = 1080;
+    private boolean shooting = false;
+
+    private double offset = 0;
+
 
     public void init()
     {
@@ -47,28 +52,35 @@ public class Drive extends OpMode
         shootCmds = new Shooter(hardwareMap);
         intakeCmds = new Intake(hardwareMap);
         gateCmds = new Gate(hardwareMap);
+        turretCmds = new Turret(hardwareMap, AllianceColors.ALLIANCE_BLUE);
 
-        follower.setPose(AutoPassthrough.lastPos);
+        //follower.setPose(AutoPassthrough.lastPos);
+        follower.setPose(new Pose(60, 11, Math.toRadians(270)));
         follower.update();
 
         alliance = AutoPassthrough.alliance;
 
-        //Enable Panels Telemetry
-        PanelsConfigurables.refreshClass(Drive.class);
-        telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs)
+        {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+
+        telemetry.setMsTransmissionInterval(500);
     }
 
     public void start()
     {
         gateCmds.closeGate();
-        intakeCmds.frontForward();
-        intakeCmds.backForward();
+//        intakeCmds.frontForward();
+//        intakeCmds.backForward();
     }
 
     public void loop()
     {
         Scheduler.execute();
         follower.update();
+        turretCmds.update(follower.pose(), offset);
 
 //        DrivePowers powers = ManualDrive.fieldCentric(
 //                alliance == AllianceColors.ALLIANCE_RED ? -gamepad1.left_stick_x : gamepad1.left_stick_x,
@@ -83,26 +95,17 @@ public class Drive extends OpMode
                 -gamepad1.right_stick_x
         );
 
+        if (gamepad1.rightBumperWasPressed()) {intakeCmds.toggleFront(); intakeCmds.toggleBack();}
+        if (gamepad1.leftBumperWasPressed()) {intakeCmds.frontReverse(); intakeCmds.backReverse();}
+        if (gamepad1.leftBumperWasReleased()) {intakeCmds.frontForward(); intakeCmds.backOff();}
+
         if (gamepad2.triangleWasPressed()) schedule(shoot());
-        if (gamepad2.optionsWasPressed()) intakeCmds.backReverse();
-        if (gamepad2.optionsWasReleased()) intakeCmds.backForward();
-        if (gamepad1.circleWasPressed()) intakeCmds.toggleFront();
-        if (gamepad1.crossWasPressed())
-        {
-            if (reverse) {intakeCmds.frontForward(); intakeCmds.backForward(); reverse = false;}
-            else {intakeCmds.frontReverse(); intakeCmds.backReverse(); reverse = true;}
-        }
+        if (gamepad2.dpadLeftWasPressed()) offset += 1;
+        if (gamepad2.dpadRightWasPressed()) offset -= 1;
 
-        if (gamepad2.squareWasPressed()) {intakeCmds.frontOff(); intakeCmds.backOff();}
-        if (gamepad2.circleWasPressed()) {intakeCmds.frontOn(); intakeCmds.backForward();}
-
-
-        telemetry.addData("Set Velocity: ", velocity);
-        telemetry.addData("Real Velocity: ", shootCmds.getVelocity());
-        telemetry.addData("Error: ", shootCmds.getVelocity() - velocity);
-        telemetry.addData("Alliance: ", alliance);
-        telemetry.addData("Pose: ", follower.pose());
-        telemetry.update();
+        telemetry.addData("Pose X", follower.pose().x());
+        telemetry.addData("Pose Y", follower.pose().y());
+        telemetry.addData("Pose H", Math.toDegrees(follower.pose().heading()));
     }
 
     private Command pause(double s)
@@ -113,16 +116,18 @@ public class Drive extends OpMode
     private Command shoot()
     {
         return sequential(
+                instant(() -> shooting = true),
+                shootCmds.SpinUp(1080),
                 intakeCmds.Back(true, false),
                 intakeCmds.Front(true, false),
-                shootCmds.SpinUp(velocity),
                 gateCmds.Open(),
                 pause(200),
                 gateCmds.Kick(),
                 pause(500),
                 gateCmds.Close(),
                 shootCmds.SpinDown(),
-                intakeCmds.Front(true, false)
+                intakeCmds.Front(true, false),
+                instant(() -> shooting = false)
         );
     }
 }

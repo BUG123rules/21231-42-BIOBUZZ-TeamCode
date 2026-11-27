@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Main.Meet1;
+package org.firstinspires.ftc.teamcode.Main.Meet2;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -17,9 +17,9 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Main.Constants.AllianceColors;
 import org.firstinspires.ftc.teamcode.Main.Constants.AutoPassthrough;
-import org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems.Gate;
-import org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems.Intake;
-import org.firstinspires.ftc.teamcode.Main.Meet1.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Gate;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Intake;
+import org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Main.Pedro.Constants;
 
 @Autonomous(name = "1 Tip Red", group = "Autonomous", preselectTeleOp = "DriveM1")
