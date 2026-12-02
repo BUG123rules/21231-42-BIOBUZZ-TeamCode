@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.Main.Constants;
 public class HW_CONSTANTS
 {
     public static final String SHOOTER_MOTOR = "Shooter";
+    public static final String SHOOTER_MOTOR_SECONDARY = "ShooterSecondary";
+
 
     public static final String INTAKE_FRONT = "Intake";
     public static final String INTAKE_BACK = "IntakeBack";
@@ -11,6 +13,7 @@ public class HW_CONSTANTS
     public static final String TURRET = "Turret";
     public static final String TURRET_SECONDARY = "Turret Secondary";
 
+    public static final String INDICATOR = "rgb";
 
     public static final String DRIVE_RF = "RightFront";
     public static final String DRIVE_LF = "LeftFront";

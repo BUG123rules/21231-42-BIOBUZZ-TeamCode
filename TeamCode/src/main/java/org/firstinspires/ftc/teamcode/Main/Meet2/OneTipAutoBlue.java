@@ -54,8 +54,8 @@ public class OneTipAutoBlue extends OpMode {
 
     public void start()
     {
-        intakeCmds.frontReverse();
-        intakeCmds.backForward();
+//        intakeCmds.frontReverse();
+//        intakeCmds.backForward();
 
         schedule(autoRoutine());
     }

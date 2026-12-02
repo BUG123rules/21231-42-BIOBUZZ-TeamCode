@@ -18,7 +18,7 @@ public class Gate
 
     public void openGate()
     {
-        gate.setPosition(0.9);
+        gate.setPosition(0.85);
     }
 
     public void closeGate()
@@ -28,7 +28,7 @@ public class Gate
 
     public void kick()
     {
-        gate.setPosition(0.9);
+        gate.setPosition(0.85);
     }
 
     public Command Open()

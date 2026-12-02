@@ -6,7 +6,10 @@ import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.seattlesolvers.solverslib.controller.PIDFController;
 
 import org.firstinspires.ftc.teamcode.Main.Constants.HW_CONSTANTS;
 
@@ -15,17 +18,24 @@ import org.firstinspires.ftc.teamcode.Main.Constants.HW_CONSTANTS;
 public class PIDFTunerFlywheel extends OpMode
 {
     private DcMotorEx fly;
+    private DcMotorEx fly2;
 
     private static double P;
-    private static double I;
-    private static double D;
     private static double F;
 
+    private static double P1;
+    private static double F1;
+
+    double v = 800;
+
+    boolean shooting = false;
     public void init()
     {
         fly = hardwareMap.get(DcMotorEx.class, HW_CONSTANTS.SHOOTER_MOTOR);
+        fly2 = hardwareMap.get(DcMotorEx.class, HW_CONSTANTS.SHOOTER_MOTOR_SECONDARY);
 
-        fly.setVelocityPIDFCoefficients(P, I, D,F);
+        fly.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        fly2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         PanelsConfigurables.refreshClass(PIDFTunerFlywheel.class);
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
@@ -33,20 +43,35 @@ public class PIDFTunerFlywheel extends OpMode
 
     public void loop()
     {
-        fly.setVelocityPIDFCoefficients(P, I,D,F);
+        fly.setVelocityPIDFCoefficients(P, 0, 0, F);
+        fly2.setVelocityPIDFCoefficients(P1, 0, 0,F1);
+
         if (gamepad1.triangleWasPressed())
         {
-            fly.setVelocity(200);
+            fly.setVelocity(800);
+            fly2.setVelocity(800);
+            v = 800;
+        }
+        if (gamepad1.squareWasPressed())
+        {
+            fly.setVelocity(1050);
+            fly2.setVelocity(1050);
+            v = 1050;
         }
         if (gamepad1.crossWasPressed())
         {
             fly.setPower(0);
+            fly2.setPower(0);
         }
 
-        telemetry.addData("Set Speed", 200);
+        telemetry.addLine();
+        telemetry.addData("Set Speed", v);
         telemetry.addData("Real Speed", fly.getVelocity());
         telemetry.addLine();
-        telemetry.addData("Error", fly.getVelocity() - 200);
+        telemetry.addData("Error", fly.getVelocity() - v);
+        telemetry.addLine();
+        telemetry.addData("P", P);
+        telemetry.addData("F", F);
         telemetry.update();
     }
 }

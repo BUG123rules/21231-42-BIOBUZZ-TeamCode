@@ -13,7 +13,7 @@ public class ServoTest extends OpMode
 
     public void init()
     {
-        servo = hardwareMap.get(Servo.class, "Gate");
+        servo = hardwareMap.get(Servo.class, "rgb");
         servo.setDirection(Servo.Direction.REVERSE);
     }
 

@@ -18,8 +18,8 @@ public class Turret
 
     private final Pose redOne = new Pose(58, 58);
     private Pose redTwo;
-    private final Pose blueOne = new Pose(85, 58);
-    private Pose blueTwo = new Pose(85, 80);
+    private final Pose blueOne = new Pose(84, 52.5);
+    private final Pose blueTwo = new Pose(84, 82.5);
 
     private double lastPos;
     private double filteredPos;
