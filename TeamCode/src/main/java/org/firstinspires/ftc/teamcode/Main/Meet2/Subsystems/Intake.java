@@ -5,6 +5,7 @@ import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -15,6 +16,9 @@ public class Intake
 {
     private final DcMotorEx intakeFront;
     private final DcMotorEx intakeBack;
+
+    private final Servo pollinator;
+    private final Servo pollinatorSecond;
 
     private boolean reverse;
     private boolean on;
@@ -30,7 +34,9 @@ public class Intake
         intakeFront = hwMap.get(DcMotorEx.class, HW_CONSTANTS.INTAKE_FRONT);
         intakeBack = hwMap.get(DcMotorEx.class, HW_CONSTANTS.INTAKE_BACK);
 
-        //intakeBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        pollinator = hwMap.get(Servo.class, HW_CONSTANTS.POLLINATOR_LEFT);
+        pollinatorSecond = hwMap.get(Servo.class, HW_CONSTANTS.POLLINATOR_RIGHT);
+        //pollinator.setDirection(Servo.Direction.REVERSE);
 
         reverse = false;
     }
@@ -53,6 +59,18 @@ public class Intake
         intakeFront.setPower(1);
         intakeBack.setPower(0);
         commandTimer.reset();
+    }
+
+    public void pollinatorUp()
+    {
+        pollinator.setPosition(0.5);
+        pollinatorSecond.setPosition(0.5);
+    }
+
+    public void pollinatorDown()
+    {
+        pollinator.setPosition(0.04);
+        pollinatorSecond.setPosition(0.06);
     }
 
     public void update(boolean shooting)
@@ -117,6 +135,50 @@ public class Intake
         } else {
             return Command.build()
                     .setStart(() -> intakeBack.setPower(on ? 1 : 0))
+                    .setDone(() -> true);
+        }
+    }
+
+    public Command Front(boolean on, boolean reverse, double power)
+    {
+        if (reverse)
+        {
+            return Command.build()
+                    .setStart(() -> intakeFront.setPower(on ? -power : 0))
+                    .setDone(() -> true);
+        } else {
+            return Command.build()
+                    .setStart(() -> intakeFront.setPower(on ? power : 0))
+                    .setDone(() -> true);
+        }
+
+
+    }
+
+    public Command Back(boolean on, boolean reverse, double power)
+    {
+        if (reverse)
+        {
+            return Command.build()
+                    .setStart(() -> intakeBack.setPower(on ? -power : 0))
+                    .setDone(() -> true);
+        } else {
+            return Command.build()
+                    .setStart(() -> intakeBack.setPower(on ? power : 0))
+                    .setDone(() -> true);
+        }
+    }
+
+    public Command Pollinator(boolean up)
+    {
+        if (up)
+        {
+            return Command.build()
+                    .setStart(this::pollinatorUp)
+                    .setDone(() -> true);
+        } else {
+            return Command.build()
+                    .setStart(this::pollinatorDown)
                     .setDone(() -> true);
         }
     }

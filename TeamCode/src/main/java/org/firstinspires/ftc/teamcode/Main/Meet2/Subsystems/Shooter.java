@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
@@ -19,10 +20,10 @@ public class Shooter
         flywheel = hwMap.get(DcMotorEx.class, HW_CONSTANTS.SHOOTER_MOTOR);
 
         secondary = hwMap.get(DcMotorEx.class, HW_CONSTANTS.SHOOTER_MOTOR_SECONDARY);
+        secondary.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        flywheel.setVelocityPIDFCoefficients(250, 0, 0, 11);
-        secondary.setVelocityPIDFCoefficients(0.4, 0, 0,11);
-
+        flywheel.setVelocityPIDFCoefficients(90, 0, 0, 11);
+        secondary.setVelocityPIDFCoefficients(90, 0, 0,11);
     }
 
     public void spinUp(double v)

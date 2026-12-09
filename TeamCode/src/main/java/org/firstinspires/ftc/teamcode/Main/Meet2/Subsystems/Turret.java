@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Main.Meet2.Subsystems;
 
+import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -18,11 +19,13 @@ public class Turret
 
     private final Pose redOne = new Pose(58, 58);
     private Pose redTwo;
-    private final Pose blueOne = new Pose(84, 52.5);
-    private final Pose blueTwo = new Pose(84, 82.5);
+    private final Pose blueOne = new Pose(80, 56);
+    private final Pose blueTwo = new Pose(83, 81);
 
     private double lastPos;
     private double filteredPos;
+
+    double hiveDist = 90;
 
     public Turret(HardwareMap hwMap, AllianceColors alliance)
     {
@@ -32,7 +35,7 @@ public class Turret
         this.alliance = alliance;
     }
     
-    public void update(Pose pose, double offset)
+    public void update(Pose pose, double offset, boolean shooting)
     {
         int currentHive = pose.y() < 72 ? 1 : 2;
         Pose aimPoint = new Pose(0, 0);
@@ -50,15 +53,23 @@ public class Turret
 
         double xDist = aimPoint.x() - pose.x();
         double yDist = aimPoint.y() - pose.y();
-        double hiveDist = Math.sqrt(Math.pow(xDist, 2) + Math.pow(yDist, 2));
+        hiveDist = Math.sqrt(Math.pow(xDist, 2) + Math.pow(yDist, 2));
         double target = Math.atan2(yDist, xDist);
         target -= pose.heading();
         target = Math.toDegrees(target);
         target += offset;
         target = degToServo(target);
 
-        right.setPosition(target);
-        left.setPosition(target);
+        if (shooting)
+        {
+            right.setPosition(target);
+            left.setPosition(target);
+        }
+    }
+
+    public double getDistToGoal()
+    {
+        return hiveDist;
     }
 
     private double degToServo(double deg)

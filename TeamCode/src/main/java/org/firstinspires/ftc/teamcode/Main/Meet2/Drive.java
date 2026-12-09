@@ -67,7 +67,7 @@ public class Drive extends OpMode
         follower.setPose(new Pose(81, 131, Math.toRadians(90)));
         follower.update();
 
-        alliance = AutoPassthrough.alliance;
+        alliance = AllianceColors.ALLIANCE_BLUE;
 
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs)
@@ -82,6 +82,7 @@ public class Drive extends OpMode
     public void start()
     {
         gateCmds.closeGate();
+        intakeCmds.pollinatorUp();
 //        intakeCmds.frontForward();
 //        intakeCmds.backForward();
     }
@@ -91,6 +92,7 @@ public class Drive extends OpMode
         Scheduler.execute();
         follower.update();
         intakeCmds.update(shooting);
+        turretCmds.update(follower.pose(), offset, shooting);
 
         runLight();
 
@@ -108,58 +110,44 @@ public class Drive extends OpMode
 //                -gamepad1.right_stick_x
 //        );
 
-        if (shooting) turretCmds.update(follower.pose(), offset);
-
         if (gamepad1.rightBumperWasPressed()) {intakeCmds.toggleFront();}
         if (gamepad1.leftBumperWasPressed()) {intakeCmds.out();}
         if (gamepad1.leftBumperWasReleased()) {intakeCmds.in();}
 
         if (gamepad2.triangleWasPressed() && safeToShoot) schedule(shoot());
-        if (gamepad2.crossWasPressed()) schedule(shoot());
+        if (gamepad1.crossWasPressed()) schedule(shoot());
         if (gamepad2.squareWasPressed()) shootCmds.spinUp(1050);
         if (gamepad2.circleWasPressed()) shootCmds.spinDown();
-        if (gamepad2.dpadLeftWasPressed()) offset += 1;
-        if (gamepad2.dpadRightWasPressed()) offset -= 1;
+        if (gamepad1.dpadLeftWasPressed()) offset += 1;
+        if (gamepad1.dpadRightWasPressed()) offset -= 1;
+        if (gamepad2.rightTriggerWasPressed()) {intakeCmds.pollinatorUp();}
+        if (gamepad2.leftTriggerWasPressed()) {intakeCmds.pollinatorDown();}
 
+        double minX = (alliance == AllianceColors.ALLIANCE_BLUE) ? 64 : 85;
+        double maxX = (alliance == AllianceColors.ALLIANCE_BLUE) ? 98 : 117;
 
-        if (alliance == AllianceColors.ALLIANCE_RED || alliance == AllianceColors.ALLIANCE_BLUE)
-        {
-            double minX = (alliance == AllianceColors.ALLIANCE_RED) ? 32 : 67;
-            double maxX = (alliance == AllianceColors.ALLIANCE_RED) ? 80 : 104;
-
-            if (follower.pose().x() > minX && follower.pose().x() < maxX)
-            {
-                double heading = Math.toDegrees(follower.pose().heading());
-                if (follower.pose().y() < 72)
-                {
-                    if (follower.pose().y() > 13 && follower.pose().y() < 28 && heading > 10 && heading < 170)
-                        safeToShoot = true;
-                } else {
-                    if (follower.pose().y() > 108 && follower.pose().y() < 127 && heading > 190 && heading < 350)
-                        safeToShoot = true;
-                }
-            }
-        } else safeToShoot = false;
+        safeToShoot = turretCmds.getDistToGoal() < 40 && turretCmds.getDistToGoal() > 30;
 
         telemetry.addData("Pose X", follower.pose().x());
         telemetry.addData("Pose Y", follower.pose().y());
         telemetry.addData("Pose H", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Dist To Goal", turretCmds.getDistToGoal());
     }
 
     private void runLight()
     {
-        int timer = 500;
+        int timer = 350;
 
         if (intakeCmds.getFrontPower() == 1) lightQueue[0] = 0.5;
         if (intakeCmds.getFrontPower() == -1) lightQueue[0] = 0.722;
         if (intakeCmds.getFrontPower() == 0) lightQueue[0] = 0.28;
 
-//        if (shooting) lightQueue[1] = 0.66;
-//        else if (safeToShoot) lightQueue[1] = 0.6;
-        lightQueue[1] = lightQueue[0];
+        if (shooting) lightQueue[1] = 0.66;
+        else if (safeToShoot) lightQueue[1] = 0.6;
+        else lightQueue[1] = lightQueue[0];
 
-        if (lightTime.milliseconds() < timer) rgb.setPosition(lightQueue[0]);
-        if (lightTime.milliseconds() > timer) rgb.setPosition(lightQueue[1]);
+        if (lightTime.milliseconds() < timer) rgb.setPosition(lightQueue[1]);
+        if (lightTime.milliseconds() > timer) rgb.setPosition(lightQueue[0]);
         if (lightTime.milliseconds() > 2 * timer) lightTime.reset();
     }
 
@@ -172,12 +160,12 @@ public class Drive extends OpMode
     {
         return sequential(
                 instant(() -> shooting = true),
-                shootCmds.SpinUp(1060),
+                shootCmds.SpinUp(1075),
                 gateCmds.Open(),
                 pause(250),
                 intakeCmds.Back(true, false),
                 intakeCmds.Front(true, false),
-                pause(1200),
+                pause(1000),
                 gateCmds.Close(),
                 shootCmds.SpinDown(),
                 intakeCmds.Front(true, false),

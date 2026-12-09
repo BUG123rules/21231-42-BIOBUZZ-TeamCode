@@ -9,6 +9,11 @@ public class HW_CONSTANTS
     public static final String INTAKE_FRONT = "Intake";
     public static final String INTAKE_BACK = "IntakeBack";
 
+    public static final String POLLINATOR_LEFT = "PollinatorLeft";
+    public static final String POLLINATOR_RIGHT = "PollinatorRight";
+
+
+
     public static final String GATE_SERVO = "Gate";
     public static final String TURRET = "Turret";
     public static final String TURRET_SECONDARY = "Turret Secondary";

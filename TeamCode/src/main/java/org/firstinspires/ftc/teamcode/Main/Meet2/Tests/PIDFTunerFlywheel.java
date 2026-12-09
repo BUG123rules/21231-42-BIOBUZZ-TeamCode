@@ -2,12 +2,16 @@ package org.firstinspires.ftc.teamcode.Main.Meet2.Tests;
 
 import com.bylazar.configurables.PanelsConfigurables;
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.gamepad.GamepadManager;
+import com.bylazar.gamepad.PanelsGamepad;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
@@ -39,6 +43,7 @@ public class PIDFTunerFlywheel extends OpMode
 
         PanelsConfigurables.refreshClass(PIDFTunerFlywheel.class);
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        fly2.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     public void loop()
@@ -67,6 +72,7 @@ public class PIDFTunerFlywheel extends OpMode
         telemetry.addLine();
         telemetry.addData("Set Speed", v);
         telemetry.addData("Real Speed", fly.getVelocity());
+        telemetry.addData("Real Speed 2", fly2.getVelocity());
         telemetry.addLine();
         telemetry.addData("Error", fly.getVelocity() - v);
         telemetry.addLine();
